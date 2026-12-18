@@ -52,3 +52,4 @@ tests/                     # Vitest test suites (kinematics, collision, planner)
 - **App code**: MIT License (see [LICENSE](./LICENSE)).
 - **Inspiration**: Inspired by **VAMP** (*Vector-Accelerated Motion Planning*, Kavraki Lab, Rice University — [github.com/KavrakiLab/vamp](https://github.com/KavrakiLab/vamp) & [zkingston.com/vamp-web](https://zkingston.com/vamp-web/)). All code in this repository is written from scratch in TypeScript.
 - **Robot model & STL meshes**: Derived from **ROS-Industrial `fanuc`** (`fanuc_lrmate200id_support`), licensed under the BSD-3-Clause license (retained in `public/meshes/lrmate200id/LICENSE-fanuc_lrmate200id_support.txt`).
+- **Trademarks**: FANUC and LR Mate are trademarks of FANUC Corporation. This is an independent educational project and is not affiliated with or endorsed by FANUC or the Kavraki Lab.
