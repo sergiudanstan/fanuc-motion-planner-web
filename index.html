@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FANUC LR Mate 200iD — Motion Planner</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport-wrap">
+        <div id="viewport"></div>
+        <div id="hud-top">
+          <div class="hud-title">
+            <span class="badge-fanuc">FANUC</span>
+            <span>LR Mate 200iD Motion Planner</span>
+          </div>
+          <div class="hud-pills">
+            <span id="hud-status" class="pill pill-idle">Ready</span>
+            <span id="hud-tool" class="pill pill-mono">tool0: (0.000, 0.000, 0.000)</span>
+            <button id="btn-reset-cam" class="btn-mini" title="Reset camera view">Reset Cam</button>
+          </div>
+        </div>
+        <div id="hud-bottom">
+          <span>Drag to orbit · Scroll to zoom · Click obstacle to move/rotate with gizmo</span>
+        </div>
+      </div>
+
+      <aside id="sidebar">
+        <!-- Environment -->
+        <details open class="panel">
+          <summary>Environment</summary>
+          <div class="panel-body">
+            <div class="row">
+              <label for="scene-select">Scene</label>
+              <select id="scene-select"></select>
+              <button id="btn-reset-scene" class="btn-secondary">Reset</button>
+            </div>
+            <p id="scene-desc" class="hint"></p>
+            <label class="check-row">
+              <input id="chk-floor" type="checkbox" checked />
+              <span>Floor collision plane (z = 0)</span>
+            </label>
+          </div>
+        </details>
+
+        <!-- Planning -->
+        <details open class="panel">
+          <summary>Planning</summary>
+          <div class="panel-body">
+            <div class="btn-grid">
+              <button id="btn-plan" class="btn-primary">Plan</button>
+              <button id="btn-reset-rng" class="btn-secondary">Reset RNG</button>
+              <button id="btn-random-goal" class="btn-secondary">Random Goal</button>
+            </div>
+            <label class="check-row">
+              <input id="chk-rapid-replan" type="checkbox" />
+              <span>Rapid replan on edit</span>
+            </label>
+            <div id="plan-metrics" class="metrics-grid">
+              <div><span class="m-label">Result</span><strong id="m-status">—</strong></div>
+              <div><span class="m-label">Total Time</span><strong id="m-time">—</strong></div>
+              <div><span class="m-label">States Checked</span><strong id="m-states">—</strong></div>
+              <div><span class="m-label">Waypoints / Cost</span><strong id="m-cost">—</strong></div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Trajectory Playback -->
+        <details open class="panel">
+          <summary>Trajectory Playback</summary>
+          <div class="panel-body">
+            <div class="btn-grid">
+              <button id="btn-play" class="btn-primary">Play</button>
+              <button id="btn-play-reset" class="btn-secondary">Reset</button>
+            </div>
+            <div class="slider-row">
+              <label for="play-frame">Frame <span id="play-frame-val" class="mono">0 / 0</span></label>
+              <input id="play-frame" type="range" min="0" max="1" step="0.001" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="play-speed">Speed <span id="play-speed-val" class="mono">1.0x</span></label>
+              <input id="play-speed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+            </div>
+            <div class="check-inline">
+              <label class="check-row"><input id="chk-loop" type="checkbox" checked /><span>Loop</span></label>
+              <label class="check-row"><input id="chk-interp" type="checkbox" checked /><span>Interpolate</span></label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Joint Configurations -->
+        <details open class="panel">
+          <summary>Joint Configuration (deg)</summary>
+          <div class="panel-body">
+            <div class="tab-bar">
+              <button id="tab-start" class="tab active">Start</button>
+              <button id="tab-goal" class="tab">Goal</button>
+              <button id="btn-swap-sg" class="btn-mini" title="Swap start and goal">Swap</button>
+            </div>
+            <div class="validity-row">
+              <span id="badge-start" class="pill pill-ok">Start: Valid</span>
+              <span id="badge-goal" class="pill pill-ok">Goal: Valid</span>
+            </div>
+            <div id="joint-sliders"></div>
+          </div>
+        </details>
+
+        <!-- Obstacles -->
+        <details open class="panel">
+          <summary>Obstacles (<span id="obs-count">0</span>)</summary>
+          <div class="panel-body">
+            <div class="btn-grid">
+              <button id="btn-add-sphere" class="btn-secondary">+ Sphere</button>
+              <button id="btn-add-cuboid" class="btn-secondary">+ Cuboid</button>
+              <button id="btn-add-capsule" class="btn-secondary">+ Capsule</button>
+            </div>
+            <div class="row gizmo-row">
+              <span class="m-label">Gizmo:</span>
+              <button id="btn-gizmo-translate" class="btn-mini active">Move</button>
+              <button id="btn-gizmo-rotate" class="btn-mini">Rotate</button>
+              <button id="btn-gizmo-none" class="btn-mini">Deselect</button>
+            </div>
+            <div id="obstacle-list" class="obs-list"></div>
+            <div id="obstacle-editor" class="obs-editor hidden"></div>
+          </div>
+        </details>
+
+        <!-- Planner Settings -->
+        <details class="panel">
+          <summary>Planner Settings</summary>
+          <div class="panel-body">
+            <div class="num-grid">
+              <label>Max Iterations <input id="set-max-iter" type="number" min="100" max="20000" step="100" value="4000" /></label>
+              <label>Step Size (rad) <input id="set-step" type="number" min="0.05" max="1.5" step="0.05" value="0.25" /></label>
+              <label>Resolution (rad) <input id="set-res" type="number" min="0.01" max="0.25" step="0.01" value="0.05" /></label>
+              <label>Goal Bias <input id="set-bias" type="number" min="0" max="0.5" step="0.01" value="0.05" /></label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Simplify Settings -->
+        <details class="panel">
+          <summary>Simplify Settings</summary>
+          <div class="panel-body">
+            <div class="num-grid">
+              <label>Shortcut Iters <input id="set-shortcut" type="number" min="0" max="2000" step="25" value="250" /></label>
+              <label>Spline Passes <input id="set-spline" type="number" min="0" max="20" step="1" value="6" /></label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Display Settings -->
+        <details class="panel">
+          <summary>Display Settings</summary>
+          <div class="panel-body">
+            <label class="check-row"><input id="chk-spheres" type="checkbox" /><span>Show collision spheres</span></label>
+            <label class="check-row"><input id="chk-start-ghost" type="checkbox" checked /><span>Show start ghost (green)</span></label>
+            <label class="check-row"><input id="chk-goal-ghost" type="checkbox" checked /><span>Show goal ghost (blue)</span></label>
+            <label class="check-row"><input id="chk-all-states" type="checkbox" /><span>Show all trajectory states</span></label>
+            <label class="check-row"><input id="chk-tool-path" type="checkbox" checked /><span>Show tool0 path curve</span></label>
+            <div class="slider-row">
+              <label>Robot Opacity <span id="op-robot-val" class="mono">1.00</span></label>
+              <input id="op-robot" type="range" min="0.1" max="1.0" step="0.05" value="1.0" />
+            </div>
+            <div class="slider-row">
+              <label>Ghost Opacity <span id="op-ghost-val" class="mono">0.28</span></label>
+              <input id="op-ghost" type="range" min="0.05" max="0.8" step="0.02" value="0.28" />
+            </div>
+            <div class="slider-row">
+              <label>Sphere Opacity <span id="op-sphere-val" class="mono">0.35</span></label>
+              <input id="op-sphere" type="range" min="0.05" max="0.9" step="0.05" value="0.35" />
+            </div>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
