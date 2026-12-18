@@ -1,0 +1,25 @@
+{
+  "name": "fanuc-motion-planner-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VAMP-inspired standalone motion-planning playground for the FANUC LR Mate 200iD (Vite + TypeScript + Three.js).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "spheres": "node scripts/generate-spheres.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
