@@ -1,5 +1,9 @@
 # FANUC LR Mate 200iD — Standalone Motion-Planning Playground
 
+[![Build and deploy](https://github.com/sergiudanstan/fanuc-motion-planner-web/actions/workflows/deploy.yml/badge.svg)](https://github.com/sergiudanstan/fanuc-motion-planner-web/actions/workflows/deploy.yml) [![Release](https://img.shields.io/github/v/release/sergiudanstan/fanuc-motion-planner-web)](https://github.com/sergiudanstan/fanuc-motion-planner-web/releases) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**[Open the interactive simulator](https://sergiudanstan.github.io/fanuc-motion-planner-web/)** · [Quick start](#quick-start) · [Verification](#build--test) · [Releases](https://github.com/sergiudanstan/fanuc-motion-planner-web/releases)
+
 An original **Vite + TypeScript + Three.js** browser motion-planning playground for the **FANUC LR Mate 200iD** (6-DOF industrial manipulator), inspired by [VAMP Web](https://zkingston.com/vamp-web/). All kinematics, sphere-based collision checking, RRT-Connect planning, and path simplification run natively in TypeScript inside a Web Worker.
 
 ## Features
@@ -16,10 +20,26 @@ An original **Vite + TypeScript + Three.js** browser motion-planning playground 
   - **Random Valid Goal** sampler, Start/Goal joint sliders in degrees with live collision status, and interactive 3D `TransformControls` gizmo (move/rotate) + numeric fields to add, edit, or delete obstacles.
 - **Trajectory Playback**: Play/pause, reset, loop, speed multiplier, frame scrubber, and linear joint interpolation toggle.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Scene and joint controls] --> B[Web Worker]
+    B --> C[Forward kinematics]
+    C --> D[Sphere collision checks]
+    D --> E[RRT-Connect and path simplification]
+    E --> F[Trajectory and diagnostic metrics]
+    F --> G[Three.js viewer]
+```
+
+This is an educational browser simulation only. It does not communicate with a physical controller, execute motion, or implement certified safety functions. Collision spheres approximate the robot geometry; the planner does not validate real-world speed, torque, tooling, payload, controller limits, or personnel protection. Do not use generated trajectories as production robot commands.
+
 ## Quick Start
 
+Requirements: Node.js 24 and npm. The lockfile fixes dependencies. Select a preset, edit joint configurations or obstacles, run the planner, and play back the resulting trajectory in the browser.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,7 +50,10 @@ npm test          # Vitest unit tests (FK, collision primitives, planner on all 
 npm run typecheck # TypeScript strict check
 npm run build     # Production build (Vite base: /fanuc-motion-planner-web/)
 npm run preview   # Preview built bundle locally
+npm audit         # Check known dependency advisories
 ```
+
+The tests compare kinematics with a shared reference dataset and exercise collision and planner logic on the preset scenes. GitHub Actions performs tests, type checking via the build, and dependency auditing before the Pages deployment. Release archives are tied to the tagged source tree and include build provenance.
 
 ## Project Structure
 

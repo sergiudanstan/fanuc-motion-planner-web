@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    name: test, attest and publish tagged source
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Validate tagged source
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "${TAG#v}" = "$(node -p 'require("./package.json").version')"
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm test
+          npm run build
+      - name: Archive tagged source
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir dist-release
+          git archive --format=tar.gz --prefix="fanuc-motion-planner-web-${TAG}/" -o "dist-release/fanuc-motion-planner-web-${TAG}.tar.gz" HEAD
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-release/*
+      - name: Publish educational simulation release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "Educational browser simulation only. Tests and build passed; no physical controller validation. See CHANGELOG.md. Verify the source archive using gh attestation verify." dist-release/*
